@@ -7,6 +7,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -17,6 +18,9 @@ public class RagService {
 
     private final VectorStore vectorStore;
 
+    private static final int TOP_K = 5;
+    private static final double SIMILARITY_THRESHOLD = 0.7;
+
     public List<Document> searchDocuments(String question) {
 
         if (question == null || question.isBlank()) {
@@ -26,15 +30,39 @@ public class RagService {
         log.info("Searching HR documents: {}", question);
 
         SearchRequest searchRequest = SearchRequest.builder()
-                .query(question)
-                .topK(3)
-                .similarityThreshold(0.5)
+                .query(question.strip())
+                .topK(TOP_K)
+                .similarityThreshold(SIMILARITY_THRESHOLD)
                 .build();
 
-        List<Document> results =
+        List<Document> matches =
                 vectorStore.similaritySearch(searchRequest);
 
+        if (matches == null || matches.isEmpty()) {
+            log.info("No relevant chunks found.");
+            return List.of();
+        }
+
+        List<Document> results = matches.stream()
+                .filter(document -> document != null
+                        && StringUtils.hasText(document.getText()))
+                .toList();
+
         log.info("Relevant chunks found: {}", results.size());
+
+        int rank = 1;
+
+        for (Document document : results) {
+
+            log.info(
+                    "Rank: {} | Source: {} | Score: {}",
+                    rank++,
+                    document.getMetadata().get("source"),
+                    document.getScore()
+            );
+
+            log.info("Passage:\n{}", document.getText());
+        }
 
         return results;
     }
@@ -51,8 +79,13 @@ public class RagService {
 
         for (Document document : documents) {
 
+            Object source = document.getMetadata().get("source");
+
             context.append("Source: ")
-                    .append(document.getMetadata().get("source"))
+                    .append(source instanceof String name
+                            && !name.isBlank()
+                            ? name
+                            : "Source inconnue")
                     .append("\n");
 
             context.append("Passage: ")

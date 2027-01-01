@@ -54,7 +54,7 @@ public class DocumentLoader implements CommandLineRunner {
             String[] chunks = content
                     .replace("\r\n", "\n")
                     .replace("\r", "\n")
-                    .split("\n[ \t]*\n+");
+                    .split("(?m)(?=^\\d+\\.\\s+)");
 
             int chunkIndex = 0;
 
