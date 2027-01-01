@@ -12,10 +12,21 @@
         <module name="hr-data-service" />
         <module name="hr-knowledge-service" />
       </profile>
+      <profile name="Annotation profile for hr-agent-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="hr-agent-service" />
+      </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="hr-agent-service" options="-parameters" />
       <module name="hr-data-service" options="-parameters" />
       <module name="hr-knowledge-service" options="-parameters" />
     </option>
