@@ -1,7 +1,9 @@
-
 package com.smarthr.hragentservice.config;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -16,9 +18,9 @@ public class ChatConfig {
     private Resource systemPrompt;
 
     @Bean
-    public org.springframework.ai.chat.memory.ChatMemory chatMemory() {
-        return org.springframework.ai.chat.memory.MessageWindowChatMemory
-                .builder()
+    public ChatMemory chatMemory() {
+
+        return MessageWindowChatMemory.builder()
                 .maxMessages(20)
                 .build();
     }
@@ -26,15 +28,14 @@ public class ChatConfig {
     @Bean
     public ChatClient chatClient(
             ChatClient.Builder builder,
-            org.springframework.ai.chat.memory.ChatMemory chatMemory,
+            ChatMemory chatMemory,
             SyncMcpToolCallbackProvider toolProvider) {
 
         return builder
                 .defaultSystem(systemPrompt)
                 .defaultTools(toolProvider)
                 .defaultAdvisors(
-                        org.springframework.ai.chat.client.advisor
-                                .MessageChatMemoryAdvisor
+                        MessageChatMemoryAdvisor
                                 .builder(chatMemory)
                                 .build()
                 )

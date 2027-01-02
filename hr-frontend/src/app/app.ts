@@ -61,7 +61,7 @@ class SymbolIcon {
 }
 
 interface Thread {
-  id?: string;
+  id: string;
   messages: {
     question: string;
     answer?: string;
@@ -128,9 +128,8 @@ export class App {
 
   threads: Thread[] = [];
 
-  active = signal<Thread>({
-    messages: []
-  });
+  // Initialisation avec un identifiant unique
+  active = signal<Thread>(this.createThread());
 
   draft = '';
   search = '';
@@ -141,6 +140,16 @@ export class App {
 
   private request = 0;
   private change = inject(ChangeDetectorRef);
+
+  // Création d'une nouvelle conversation
+
+  private createThread(): Thread {
+
+    return {
+      id: crypto.randomUUID(),
+      messages: []
+    };
+  }
 
   // Navigation et chargement des données
 
@@ -204,13 +213,26 @@ export class App {
 
   // Gestion des conversations
 
-  select(thread: Thread = { messages: [] }) {
+  select(thread?: Thread) {
 
     this.open(0);
-    this.active.set(thread);
+
+    // Nouvelle discussion ou discussion existante
+    const selectedThread = thread ?? this.createThread();
+
+    this.active.set(selectedThread);
+
     this.draft = '';
+
+    console.log(
+        'Active conversation ID:',
+        selectedThread.id
+    );
+
     this.scroll();
   }
+
+  // Suppression d'une conversation de l'historique
 
   remove(thread: Thread) {
 
@@ -236,11 +258,11 @@ export class App {
 
   // Vérification du chargement
 
-  get pending() {
+  get pending(): boolean {
 
     const last = this.active().messages.at(-1);
 
-    return last && !last.answer && !last.failed;
+    return !!last && !last.answer && !last.failed;
   }
 
   // Envoi des messages à SmartHR AI
@@ -267,6 +289,11 @@ export class App {
 
     this.scroll();
 
+    console.log(
+        'Sending request - Conversation ID:',
+        thread.id
+    );
+
     try {
 
       const res = await fetch('/api/chat', {
@@ -289,15 +316,33 @@ export class App {
 
       const data = await res.json();
 
-      if (!data.response || !data.conversationId) {
-        throw Error();
+      if (
+          typeof data.response !== 'string' ||
+          !data.response.trim() ||
+          !data.conversationId
+      ) {
+        throw Error('Invalid server response');
       }
 
-      thread.id = data.conversationId;
+      // Vérification de l'identifiant retourné
+
+      if (data.conversationId !== thread.id) {
+
+        throw Error(
+            'Conversation ID mismatch'
+        );
+      }
 
       item.answer = data.response;
 
-    } catch {
+      console.log(
+          'Response received - Conversation ID:',
+          data.conversationId
+      );
+
+    } catch (error) {
+
+      console.error('Chat request failed:', error);
 
       item.failed = true;
     }
