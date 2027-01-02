@@ -217,7 +217,14 @@
 
             <article class="directory">
 
-                <h1>{{pages[page()]}}</h1>
+                <div class="directory-title">
+                    <h1>{{pages[page()]}}</h1>
+                    <button class="primary" [disabled]="!!status() || saving() || (page() === 1 && !departments().length)"
+                            (click)="edit(editor)"><i icon="Plus"></i>Ajouter</button>
+                </div>
+                @if (!status() && page() === 1 && !departments().length) {
+                    <button (click)="open(2)">Créez d’abord un département →</button>
+                }
 
                 <label>
 
@@ -246,20 +253,22 @@
 
                     <!-- Liste des collaborateurs -->
 
-                    @for (e of filteredEmployees; track e) {
-
-                        <div>
+                    @for (e of filteredEmployees; track e.id) {
+                        <div class="record"><span>
 
                             <strong>
                                 {{e.firstName}} {{e.lastName}}
                             </strong>
 
-                            {{e.position}} · {{e.departmentName}}
+                            @if (e.position) { {{e.position}} · } {{e.departmentName}}
 
                             <br>
 
                             {{e.email}}
 
+                        </span>
+                            <button [attr.aria-label]="'Modifier ' + e.firstName + ' ' + e.lastName" title="Modifier" (click)="edit(editor, e)"><i icon="Pencil"></i></button>
+                            <button class="danger" [attr.aria-label]="'Supprimer ' + e.firstName + ' ' + e.lastName" title="Supprimer" (click)="edit(editor, e, true)"><i icon="Trash2"></i></button>
                         </div>
 
                     } @empty {
@@ -272,14 +281,16 @@
 
                     <!-- Liste des départements -->
 
-                    @for (d of filteredDepartments; track d) {
-
-                        <div>
+                    @for (d of filteredDepartments; track d.id) {
+                        <div class="record"><span>
 
                             <strong>{{d.name}}</strong>
 
                             {{d.description}}
 
+                        </span>
+                            <button [attr.aria-label]="'Modifier ' + d.name" title="Modifier" (click)="edit(editor, d)"><i icon="Pencil"></i></button>
+                            <button class="danger" [attr.aria-label]="'Supprimer ' + d.name" title="Supprimer" (click)="edit(editor, d, true)"><i icon="Trash2"></i></button>
                         </div>
 
                     } @empty {
@@ -297,3 +308,59 @@
     }
 
 </main>
+<dialog #editor aria-labelledby="editor-title" (cancel)="saving() && $event.preventDefault()">
+    <form ngNativeValidate (ngSubmit)="save(editor)">
+        <h2 id="editor-title">
+            {{ deleting ? 'Supprimer' : employee.id || department.id ? 'Modifier' : 'Ajouter' }}
+            {{ page() === 1 ? 'un collaborateur' : 'un département' }}
+        </h2>
+
+        @if (deleting) {
+            <p>Confirmez-vous la suppression définitive de
+                <strong>{{ page() === 1 ? employee.firstName + ' ' + employee.lastName : department.name }}</strong> ?
+            </p>
+        } @else if (page() === 1) {
+            <label>Prénom *
+                <input name="firstName" required pattern=".*\S.*" maxlength="255" [(ngModel)]="employee.firstName">
+            </label>
+            <label>Nom *
+                <input name="lastName" required pattern=".*\S.*" maxlength="255" [(ngModel)]="employee.lastName">
+            </label>
+            <label class="wide">Adresse e-mail *
+                <input name="email" type="email" required maxlength="255" [(ngModel)]="employee.email">
+            </label>
+            <label>Poste
+                <input name="position" maxlength="255" [(ngModel)]="employee.position">
+            </label>
+            <label>Département *
+                <select name="departmentId" required [(ngModel)]="employee.departmentId">
+                    <option value="" disabled>Choisir</option>
+                    @for (d of departments(); track d.id) {
+                        <option [ngValue]="d.id">{{d.name}}</option>
+                    }
+                </select>
+            </label>
+            <label>Salaire
+                <input name="salary" type="number" min="0" max="9999999999.99" step="0.01" [(ngModel)]="employee.salary">
+            </label>
+            <label>Solde de congés
+                <input name="leaveBalance" type="number" min="0" max="2147483647" step="1" [(ngModel)]="employee.leaveBalance">
+            </label>
+        } @else {
+            <label class="wide">Nom *
+                <input name="name" required pattern=".*\S.*" maxlength="255" [(ngModel)]="department.name">
+            </label>
+            <label class="wide">Description
+                <textarea name="description" rows="3" maxlength="255" [(ngModel)]="department.description"></textarea>
+            </label>
+        }
+        @if (!deleting) { <small>* Champs obligatoires</small> }
+        @if (error()) { <p class="danger" role="alert">{{error()}}</p> }
+        <div>
+            <button type="button" [disabled]="saving()" (click)="editor.close()">Annuler</button>
+            <button type="submit" [class.remove]="deleting" [disabled]="saving()">
+                {{ saving() ? 'En cours…' : deleting ? 'Supprimer' : 'Enregistrer' }}
+            </button>
+        </div>
+    </form>
+</dialog>

@@ -24,6 +24,7 @@ import {
   Search,
   CalendarDays,
   BookOpen,
+  Pencil,
   Trash2,
   PanelsTopLeft
 } from 'lucide';
@@ -40,6 +41,7 @@ const icons = {
   Search,
   CalendarDays,
   BookOpen,
+  Pencil,
   Trash2,
   PanelsTopLeft
 };
@@ -70,16 +72,21 @@ interface Thread {
 }
 
 interface Employee {
+  id: number;
   firstName: string;
   lastName: string;
   email: string;
-  position: string;
+  position: string | null;
+  salary: number | null;
+  leaveBalance: number | null;
+  departmentId: number;
   departmentName: string;
 }
 
 interface Department {
+  id: number;
   name: string;
-  description: string;
+  description: string | null;
 }
 
 @Component({
@@ -167,26 +174,13 @@ export class App {
 
     try {
 
-      const res = await fetch(
-          index === 1
-              ? '/api/employees'
-              : '/api/departments'
-      );
-
-      if (!res.ok) throw Error();
-
-      const data = await res.json();
-
+      const [departments, employees] = await Promise.all([
+        this.list<Department>('departments'),
+        index === 1 ? this.list<Employee>('employees') : Promise.resolve([])
+      ]);
       if (token !== this.request) return;
-
-      if (!Array.isArray(data)) throw Error();
-
-      if (index === 1) {
-        this.employees.set(data);
-      } else {
-        this.departments.set(data);
-      }
-
+      this.departments.set(departments);
+      this.employees.set(employees);
       this.status.set('');
 
     } catch {
@@ -199,9 +193,75 @@ export class App {
     }
   }
 
+  private async list<T>(resource: string): Promise<T[]> {
+    const response = await fetch('/api/' + resource);
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!Array.isArray(data)) throw Error();
+    return data;
+  }
+
+  employee: Partial<Employee> = {};
+  department: Partial<Department> = {};
+  deleting = false;
+  saving = signal(false);
+  error = signal('');
+
+  edit(dialog: HTMLDialogElement, item?: Employee | Department, deleting = false) {
+    this.employee = item && 'firstName' in item ? { ...item } : {};
+    this.department = item && 'name' in item ? { ...item } : {};
+    this.deleting = deleting;
+    this.error.set('');
+    this.change.detectChanges();
+    dialog.showModal();
+  }
+
+  async save(dialog: HTMLDialogElement) {
+    if (this.saving()) return;
+    const staff = this.page() === 1;
+    const { id } = staff ? this.employee : this.department;
+    const url = staff ? '/api/employees' : '/api/departments';
+    const { firstName, lastName, email, position, salary, leaveBalance, departmentId } = this.employee;
+    const { name, description } = this.department;
+    const body = staff ? {
+      firstName: firstName?.trim(), lastName: lastName?.trim(), email: email?.trim(),
+      position: position?.trim() || null, salary: salary ?? null,
+      leaveBalance: leaveBalance ?? null, departmentId
+    } : { name: name?.trim(), description: description?.trim() || null };
+
+    this.saving.set(true);
+    this.error.set('');
+    try {
+      const response = await fetch(id == null ? url : url + '/' + id,
+        this.deleting ? { method: 'DELETE' } : {
+          method: id == null ? 'POST' : 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      if (!response.ok) {
+        let message = 'Opération impossible. Vérifiez les informations et réessayez.';
+        if (response.status === 409) {
+          message = this.deleting
+            ? 'Réaffectez les collaborateurs de ce département avant de le supprimer.'
+            : staff ? 'Cette adresse e-mail est déjà utilisée.' : 'Ce nom de département existe déjà.';
+        } else if (response.status === 404) {
+          message = 'Fiche ou département introuvable. Rechargez la liste.';
+        }
+        this.error.set(message);
+        return;
+      }
+      dialog.close();
+      await this.open(this.page());
+    } catch {
+      this.error.set('Service RH inaccessible. Vérifiez votre connexion.');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
   // Recherche
 
-  matches(...values: string[]) {
+  matches(...values: (string | null)[]) {
 
     return values
         .join(' ')
