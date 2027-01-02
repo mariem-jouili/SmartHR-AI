@@ -1,4 +1,3 @@
-
 package com.smarthr.hrknowledgeservice.service;
 
 import lombok.RequiredArgsConstructor;
@@ -16,10 +15,10 @@ import java.util.List;
 @Slf4j
 public class RagService {
 
-    private final VectorStore vectorStore;
-
     private static final int TOP_K = 5;
     private static final double SIMILARITY_THRESHOLD = 0.7;
+
+    private final VectorStore vectorStore;
 
     public List<Document> searchDocuments(String question) {
 
@@ -27,7 +26,7 @@ public class RagService {
             return List.of();
         }
 
-        log.info("Searching HR documents: {}", question);
+        log.info("Searching HR knowledge base");
 
         SearchRequest searchRequest = SearchRequest.builder()
                 .query(question.strip())
@@ -39,7 +38,7 @@ public class RagService {
                 vectorStore.similaritySearch(searchRequest);
 
         if (matches == null || matches.isEmpty()) {
-            log.info("No relevant chunks found.");
+            log.info("No relevant chunks found");
             return List.of();
         }
 
@@ -54,14 +53,12 @@ public class RagService {
 
         for (Document document : results) {
 
-            log.info(
+            log.debug(
                     "Rank: {} | Source: {} | Score: {}",
                     rank++,
                     document.getMetadata().get("source"),
                     document.getScore()
             );
-
-            log.info("Passage:\n{}", document.getText());
         }
 
         return results;

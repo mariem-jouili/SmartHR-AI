@@ -1,4 +1,3 @@
-
 package com.smarthr.hrknowledgeservice.config;
 
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -28,7 +26,7 @@ public class DocumentLoader implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        log.info("Starting HR documents indexing...");
+        log.info("Starting HR documents indexing");
 
         PathMatchingResourcePatternResolver resolver =
                 new PathMatchingResourcePatternResolver();
@@ -38,7 +36,9 @@ public class DocumentLoader implements CommandLineRunner {
         );
 
         if (resources.length == 0) {
-            throw new IllegalStateException("No HR documents found");
+            throw new IllegalStateException(
+                    "No HR documents found"
+            );
         }
 
         List<Document> documents = new ArrayList<>();
@@ -46,6 +46,11 @@ public class DocumentLoader implements CommandLineRunner {
         for (Resource resource : resources) {
 
             String filename = resource.getFilename();
+
+            if (filename == null || filename.isBlank()) {
+                log.warn("Skipping document without filename");
+                continue;
+            }
 
             String content = resource.getContentAsString(
                     StandardCharsets.UTF_8
@@ -77,14 +82,23 @@ public class DocumentLoader implements CommandLineRunner {
                 documents.add(document);
             }
 
-            log.info("Loaded: {} | Chunks: {}",
-                    filename, chunkIndex);
+            log.debug(
+                    "Loaded: {} | Chunks: {}",
+                    filename,
+                    chunkIndex
+            );
+        }
+
+        if (documents.isEmpty()) {
+            throw new IllegalStateException(
+                    "No valid HR document chunks found"
+            );
         }
 
         vectorStore.add(documents);
 
-        log.info("HR documents indexed successfully!");
-        log.info("Total files: {}", resources.length);
+        log.info("HR documents indexed successfully");
+        log.info("Total files discovered: {}", resources.length);
         log.info("Total chunks indexed: {}", documents.size());
     }
 }
