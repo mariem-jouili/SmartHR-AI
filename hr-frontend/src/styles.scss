@@ -1,0 +1,68 @@
+﻿@import '@fontsource-variable/manrope/index.css';
+* { box-sizing:border-box }
+body { margin:0; font: 15px 'Manrope Variable',sans-serif; color:#162f41; background:#f8fafc }
+hr-app { display:flex; height:100dvh }
+button,input { font:inherit; color:inherit; border:0; background:none }
+button,i,header,footer,.brand,.row,form,label,strong,.ideas div { display:flex; align-items:center; gap:12px }
+button { cursor:pointer; font-weight:600; padding:12px; border-radius:10px; text-align:left }
+button:disabled { cursor:default; opacity:.6 }
+i { flex:none }
+svg { width:19px; height:19px; stroke-width:1.8 }
+aside { display:flex; flex-direction:column; background:#102838; color:#d1dee6; width:260px; padding:0 18px; flex:none; font-size:14px }
+.brand { font-size:23px; color:white; font-weight:800; height:86px; letter-spacing:-1px }
+.brand svg { color:#54dfc4; width:30px; height:30px }
+.brand small { font-size:12px; color:#62e6cc; background:#20484f; border-radius:6px; padding:3px 6px; letter-spacing:0; margin-left:-5px }
+.new { background:#5ce0c3; color:#102838; justify-content:center; margin:12px 0; font-weight:800 }
+.new:hover { background:#89efd8 }
+h3 { color:#92a8b8; text-transform:uppercase; letter-spacing:1.6px; font-size:11px; margin:32px 12px 14px }
+.on,aside button:not(.new):hover { background:#20454e; color:#72ead3; border-radius:10px }
+.history { flex:1; overflow:auto; color:#9cb1bf; font-size:13px }
+.history p { margin:8px 12px }
+.row button:first-child { flex:1; min-width:0 }
+span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+footer { border-top:1px solid #ffffff20; padding:22px 8px; font-weight:700 }
+b,.hero i,.ideas i:first-child { display:grid; place-items:center; background:#d6f6ef; color:#08796c; border-radius:12px; width:36px; height:36px }
+b { border-radius:50% }
+main { flex:1; min-width:0; display:flex; flex-direction:column }
+header { background:white; border-bottom:1px solid #e4e9ef; padding:20px 4%; font-weight:750; font-size:17px }
+header i,strong i { color:#098979 }
+.menu,.shade { display:none }
+section { overflow:auto; flex:1; display:flex; padding:30px 0 }
+article,form { width:min(840px,90%); margin:auto }
+.hero { background:#dff6f0 url('/hills.svg') center/100% 100%; border-radius:22px; padding:35px; color:#133f41; font-size:17px; font-weight:550 }
+.hero i,form button { background:#087f73; color:white; width:44px; height:44px; border-radius:14px }
+.hero svg { width:25px; height:25px }
+h1 { font-size:clamp(30px,3vw,42px); margin:14px 0 4px; letter-spacing:-1.5px }
+h2 { margin:32px 0 16px; font-size:16px }
+.ideas { display:grid; grid-template-columns:repeat(3,1fr); gap:15px }
+.ideas button,form,label,.directory div { background:white; border:1px solid #dfe7ec; border-radius:16px; padding:20px }
+.ideas button { display:block; line-height:1.55; color:#486072; font-size:14px; align-content:start }
+.ideas div { margin-bottom:15px; font-weight:800; color:#203648 }
+.ideas i:last-child { margin-left:auto; color:#8496a5 }
+.ideas button:nth-child(2) i:first-child { background:#edeaff; color:#7554c3 }
+.ideas button:last-child i:first-child { background:#fff1dc; color:#bc7016 }
+.ideas button:hover,form:focus-within,label:focus-within { border-color:#10aa96; box-shadow:0 5px 20px #1159500c }
+form,label { margin:0 auto; padding:10px 10px 10px 22px; box-shadow:0 5px 22px #1239560a }
+input { flex:1; min-width:0; outline:none }
+main small { text-align:center; color:#687c8c; padding:14px 20px 23px; font-size:12px }
+.chat,.directory { margin-top:0; overflow-wrap:anywhere }
+.ask { margin:16px 0 28px auto; width:fit-content; max-width:85%; padding:14px 20px; background:#dbf6ee; border-radius:18px 18px 3px 18px }
+.chat p { white-space:pre-wrap; line-height:1.75 }
+article button { color:#08776a }
+label { margin:22px 0; padding:16px }
+.directory div { margin-bottom:10px; line-height:1.8 }
+@media(max-width:950px) {
+ aside { display:none }
+ aside.show,.shade { display:flex; position:fixed; inset:0; z-index:2 }
+ .shade { width:100%; background:#10283880; z-index:1 }
+ .menu { display:flex; padding:0 10px 0 0 }
+}
+@media(max-width:680px) {
+ .ideas { grid-template-columns:1fr; gap:9px }
+ .ideas button { padding:12px 16px }
+ .ideas div { margin-bottom:5px }
+ .hero { padding:20px 32% 20px 20px; font-size:14px; background-image:linear-gradient(90deg,#dff6f0 40%,transparent 90%),url('/hills.svg') }
+ h2 { margin:18px 0 12px }
+ section { padding:18px 0 }
+ main small { font-size:10px; padding:10px }
+}

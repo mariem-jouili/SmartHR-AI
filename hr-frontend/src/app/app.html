@@ -1,0 +1,82 @@
+@if (menu) { <button class="shade" aria-label="Fermer" (click)="menu=false"></button> }
+<aside [class.show]="menu">
+  <div class="brand"><i icon="PanelsTopLeft"></i>SmartHR <small>AI</small></div>
+  <button class="new" (click)="select()"><i icon="Plus"></i>Nouvelle discussion</button>
+  <h3>Espace RH</h3>
+  @for (label of pages; track label; let j = $index) {
+    <button [class.on]="page()===j" (click)="open(j)"><i [icon]="symbols[j]"></i>{{label}}</button>
+  }
+  <h3>Historique</h3>
+  <div class="history">
+    @for (thread of threads; track thread) {
+      <div class="row" [class.on]="active()===thread && !page()">
+        <button (click)="select(thread)"><i icon="MessageSquare"></i><span>{{thread.messages[0].question}}</span></button>
+        <button aria-label="Retirer de l’historique" (click)="remove(thread)"><i icon="Trash2"></i></button>
+      </div>
+    } @empty { <p>Aucune discussion récente</p> }
+  </div>
+  <footer><b>RH</b>Espace RH</footer>
+</aside>
+<main>
+  <header><button class="menu" (click)="menu=true" aria-label="Menu"><i icon="Menu"></i></button>
+    <i [icon]="symbols[page()]"></i>{{pages[page()]}}
+  </header>
+  @if (!page()) {
+    <section aria-live="polite">
+      @if (!active().messages.length) {
+        <article>
+          <div class="hero">
+            <i icon="Sparkles"></i>
+            <h1>Bonjour !</h1>
+            Comment puis-je vous aider aujourd’hui ?
+          </div>
+          <h2>Suggestions de questions</h2>
+          <div class="ideas">
+            @for (idea of ideas; track idea) {
+              <button (click)="send(idea[2])">
+                <div><i [icon]="idea[0]"></i>{{idea[1]}}<i icon="ArrowUpRight"></i></div>
+                {{idea[2]}}
+              </button>
+            }
+          </div>
+        </article>
+      } @else {
+        <article class="chat">
+          @for (item of active().messages; track item) {
+            <div class="ask">{{item.question}}</div>
+            <strong><i icon="Sparkles"></i>SmartHR AI</strong>
+            @if (item.failed) {
+              <p>Impossible d’obtenir une réponse. Vérifiez le service agent ou réessayez.</p>
+              <button (click)="send(item.question)" [disabled]="pending">Réessayer</button>
+            } @else { <p>{{item.answer || 'Réflexion en cours…'}}</p> }
+          }
+          <div class="end"></div>
+        </article>
+      }
+    </section>
+    <form (ngSubmit)="send()">
+      <input aria-label="Votre question" name="message" [(ngModel)]="draft" placeholder="Posez votre question RH…" autocomplete="off">
+      <button aria-label="Envoyer" [disabled]="pending || !draft.trim()"><i icon="ArrowUp"></i></button>
+    </form>
+    <small>Les réponses de l’IA peuvent contenir des erreurs. Vérifiez les informations importantes.</small>
+  } @else {
+    <section>
+      <article class="directory">
+        <h1>{{pages[page()]}}</h1>
+        <label><i icon="Search"></i><input type="search" placeholder="Rechercher…" [(ngModel)]="search"></label>
+        @if (status()) {
+          <p>{{status()}}</p>
+          @if (status() !== 'Chargement…') { <button (click)="open(page())">Réessayer</button> }
+        } @else if (page()===1) {
+          @for (e of filteredEmployees; track e) {
+            <div><strong>{{e.firstName}} {{e.lastName}}</strong> {{e.position}} · {{e.departmentName}}<br>{{e.email}}</div>
+          } @empty { <p>Aucun collaborateur trouvé.</p> }
+        } @else {
+          @for (d of filteredDepartments; track d) {
+            <div><strong>{{d.name}}</strong>{{d.description}}</div>
+          } @empty { <p>Aucun département trouvé.</p> }
+        }
+      </article>
+    </section>
+  }
+</main>

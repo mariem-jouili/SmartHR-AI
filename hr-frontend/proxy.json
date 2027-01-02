@@ -1,0 +1,5 @@
+{
+  "/api/chat": "http://localhost:8080",
+  "/api/employees": "http://localhost:9090",
+  "/api/departments": "http://localhost:9090"
+}
