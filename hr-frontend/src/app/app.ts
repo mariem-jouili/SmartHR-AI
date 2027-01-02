@@ -1,32 +1,24 @@
-﻿import {
-  ChangeDetectorRef,
-  Component,
-  Directive,
-  ElementRef,
-  Input,
-  inject,
-  signal
-} from '@angular/core';
+﻿import {ChangeDetectorRef, Component, Directive, ElementRef, inject, Input, signal} from '@angular/core';
 
-import { FormsModule } from '@angular/forms';
-import { MarkdownComponent } from 'ngx-markdown';
+import {FormsModule} from '@angular/forms';
+import {MarkdownComponent} from 'ngx-markdown';
 
 import {
-  createElement,
-  Sparkles,
-  Users,
-  Building2,
-  Plus,
-  MessageSquare,
   ArrowUp,
   ArrowUpRight,
-  Menu,
-  Search,
-  CalendarDays,
   BookOpen,
+  Building2,
+  CalendarDays,
+  createElement,
+  Menu,
+  MessageSquare,
+  PanelsTopLeft,
   Pencil,
+  Plus,
+  Search,
+  Sparkles,
   Trash2,
-  PanelsTopLeft
+  Users
 } from 'lucide';
 
 const icons = {

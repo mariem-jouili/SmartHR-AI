@@ -6,9 +6,9 @@ import com.smarthr.hrdataservice.mapper.DepartmentMapper;
 import com.smarthr.hrdataservice.repository.DepartmentRepository;
 import com.smarthr.hrdataservice.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
